@@ -32,6 +32,9 @@ jobs:
           
     - name: add env file
       run: echo "${{ secrets.DEV_ENV }}" > .env
+
+    - name: Remove Git metadata from deployment package
+      run: rm -rf .git
       
     - name: deploy
       uses: appleboy/scp-action@master
