@@ -40,5 +40,5 @@ jobs:
         username: ${{ secrets.USERNAME }}
         password: ${{ secrets.PASSWORD }}
         source: "*"
-        target: "/home/note/web/api.test.note.initedit.com/public_html"
+        target: "${{ secrets.DEV_DEPLOY_PATH }}"
         overwrite: true
