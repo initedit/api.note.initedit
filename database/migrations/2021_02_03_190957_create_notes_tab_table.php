@@ -14,6 +14,8 @@ class CreateNotesTabTable extends Migration
     public function up()
     {
         Schema::create('notes_tab', function (Blueprint $table) {
+            $table->charset = 'utf8mb4';
+            $table->collation = 'utf8mb4_unicode_ci';
             $table->integer('id',false);
             $table->string('slug');
             $table->string('title',2000);
