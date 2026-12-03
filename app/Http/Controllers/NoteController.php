@@ -175,62 +175,54 @@ class NoteController extends Controller
 
     function addNote(Request $request)
     {
-        $slug = $request->json("name", null);
-        if ($slug != null) {
-            $results = $this->noteRepositories->getNoteBySlug($slug);
+        $name = $request->json("name", null);
+        $slugPattern = '/\\A[A-Za-z0-9._~-]{1,191}\\z/';
 
-            if ($results == null) {
-                $header_token = $this->noteRepositories->encryptPassword($request->header('token'));
+        if (!is_string($name) || !preg_match($slugPattern, $name)) {
+            $response = [
+                "code" => 100,
+                "error" => "Slug must be 1-191 characters and contain only letters, numbers, hyphen, underscore, dot, or tilde",
+                "request_at" => time()
+            ];
+            return response()->json($response, 400);
+        }
 
-                $name = $request->json("name", null);
-                if (strlen($name) <= 255) {
-                    $noteInsert = $request->only("name", "type", "password");
-                    if (!$request->has("password")) {
-                        $noteInsert['password'] = $header_token;
-                    }
-                    try {
-                        $this->noteRepositories->create($noteInsert);
-                        $response = [
-                            "code" => 1,
-                            "error" => "",
-                            "message" => "Note created",
-                            "request_at" => time()
-                        ];
-                        return response()->json($response, 200);
-                    } catch (Exception $ex) {
-                        $response = [
-                            "code" => 100,
-                            "error" => "Unable to create note",
-                            "exception" => $ex,
-                            "content" => $results,
-                            "request_at" => time()
-                        ];
-                        return response()->json($response, 406);
-                    }
-                } else {
-                    $response = [
-                        "code" => 100,
-                        "error" => "Slug name should be within 255 charecter",
-                        "request_at" => time()
-                    ];
-                    return response()->json($response, 400);
-                }
-            } else {
+        $slug = $name;
+        $results = $this->noteRepositories->getNoteBySlug($slug);
+
+        if ($results == null) {
+            $header_token = $this->noteRepositories->encryptPassword($request->header('token'));
+
+            $noteInsert = $request->only("name", "type", "password");
+            if (!$request->has("password")) {
+                $noteInsert['password'] = $header_token;
+            }
+            try {
+                $this->noteRepositories->create($noteInsert);
                 $response = [
-                    "code" => 100,
-                    "error" => "Not Acceptable",
+                    "code" => 1,
+                    "error" => "",
+                    "message" => "Note created",
                     "request_at" => time()
                 ];
-                return response()->json($response, 409);
+                return response()->json($response, 200);
+            } catch (Exception $ex) {
+                $response = [
+                    "code" => 100,
+                    "error" => "Unable to create note",
+                    "exception" => $ex,
+                    "content" => $results,
+                    "request_at" => time()
+                ];
+                return response()->json($response, 406);
             }
         } else {
             $response = [
                 "code" => 100,
-                "error" => "Bad Request",
-                "content" => null,
+                "error" => "Not Acceptable",
                 "request_at" => time()
             ];
-            return response()->json($response, 400);
+            return response()->json($response, 409);
         }
     }
     function updateNote(Request $request, $slug)
