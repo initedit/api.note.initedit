@@ -20,7 +20,8 @@ class CreateNoteTable extends Migration
         Schema::create('notes', function (Blueprint $table) {
             $table->charset = 'utf8mb4';
             $table->collation = 'utf8mb4_unicode_ci';
-            $table->string('slug')->unique();
+            // 191 * 4 bytes keeps the unique index within MariaDB 5.5's 767-byte limit.
+            $table->string('slug', 191)->unique();
             $table->integer('status')->nullable();
             $table->string('type', 20)->nullable();
             $table->string('password', 400)->nullable();

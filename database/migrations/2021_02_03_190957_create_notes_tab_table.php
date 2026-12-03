@@ -21,7 +21,8 @@ class CreateNotesTabTable extends Migration
             $table->charset = 'utf8mb4';
             $table->collation = 'utf8mb4_unicode_ci';
             $table->integer('id',false);
-            $table->string('slug');
+            // 191 * 4 bytes keeps the index within MariaDB 5.5's 767-byte limit.
+            $table->string('slug', 191);
             $table->string('title',2000);
             $table->mediumText('content');
             $table->integer('visibility');
