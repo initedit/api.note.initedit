@@ -187,13 +187,15 @@ class NoteController extends Controller
             return response()->json($response, 400);
         }
 
-        $slug = $name;
+        // Slugs are case-insensitive identifiers; store the canonical lowercase form.
+        $slug = strtolower($name);
         $results = $this->noteRepositories->getNoteBySlug($slug);
 
         if ($results == null) {
             $header_token = $this->noteRepositories->encryptPassword($request->header('token'));
 
             $noteInsert = $request->only("name", "type", "password");
+            $noteInsert['name'] = $slug;
             if (!$request->has("password")) {
                 $noteInsert['password'] = $header_token;
             }
