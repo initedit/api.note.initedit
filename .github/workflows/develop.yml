@@ -42,3 +42,4 @@ jobs:
         source: "*"
         target: "${{ secrets.DEV_DEPLOY_PATH }}"
         overwrite: true
+        rm: true
