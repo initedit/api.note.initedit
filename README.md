@@ -44,6 +44,8 @@ php -S localhost:8000 -t public
 
 Configure the database and `APP_SECRET_MASALA` in `.env` before running migrations. The API is then available at `http://localhost:8000`.
 
+Password tokens are scrypt-derived browser key material. The API stores an HMAC verifier and per-note salt (`password_salt`); it does not store the plaintext password or the encryption key.
+
 ## API endpoints
 
 Health/version endpoints:

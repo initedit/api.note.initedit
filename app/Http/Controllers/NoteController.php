@@ -46,8 +46,9 @@ class NoteController extends Controller
         if ($notes != null) {
             $info = [
                 "type" => $note->type,
-                "created_on" => $note->createdon,
-                "slug"=>$slug,
+                        "created_on" => $note->createdon,
+                        "slug"=>$slug,
+                        "password_salt" => $note->password_salt,
             ];
             $response = [
                 "code" => 1,
@@ -77,8 +78,9 @@ class NoteController extends Controller
         if ($notes != null) {
             $info = [
                 "type" => $note->type,
-                "created_on" => $note->createdon,
-                "slug"=>$slug,
+                        "created_on" => $note->createdon,
+                        "slug"=>$slug,
+                        "password_salt" => $note->password_salt,
             ];
             $response = [
                 "code" => 1,
@@ -112,16 +114,19 @@ class NoteController extends Controller
                 ];
                 return response()->json($response, 404);
             } else {
-                $header_token = $this->noteRepositories->encryptPassword($request->header('token'));
+                $header_token = $request->header('token');
 
                 $item_password = $results->password;
                 $item_type = $results->type;
-                if ($item_type == "Public" || ($item_type == "Protected" && $item_password == $header_token) || ($item_type == "Private" && $item_password == $header_token)) {
+                $password_format = $this->noteRepositories->verifyPassword($header_token, $item_password);
+                if ($item_type == "Public" || (($item_type == "Protected" || $item_type == "Private") && $password_format)) {
 
                     $info = [
                         "type" => $results->type,
                         "created_on" => $results->createdon,
                         "slug"=>$slug,
+                        "password_salt" => $results->password_salt,
+                        "password_format" => $password_format ?: 'unknown',
                     ];
 
                     $response = [
@@ -161,6 +166,7 @@ class NoteController extends Controller
             "type" => $note->type,
             "created_on" => $note->createdon,
             "slug"=>$slug,
+            "password_salt" => $note->password_salt,
         ];
 
         $response = [
@@ -194,7 +200,7 @@ class NoteController extends Controller
         if ($results == null) {
             $header_token = $this->noteRepositories->encryptPassword($request->header('token'));
 
-            $noteInsert = $request->only("name", "type", "password");
+            $noteInsert = $request->only("name", "type", "password", "password_salt");
             $noteInsert['name'] = $slug;
             if (!$request->has("password")) {
                 $noteInsert['password'] = $header_token;
@@ -229,7 +235,7 @@ class NoteController extends Controller
     }
     function updateNote(Request $request, $slug)
     {
-        $noteUpdate = $request->only("type", "password");
+        $noteUpdate = $request->only("type", "password", "password_salt");
         if (!$request->has("password")) {
             $noteUpdate['password'] = $request->headerToken;
         }

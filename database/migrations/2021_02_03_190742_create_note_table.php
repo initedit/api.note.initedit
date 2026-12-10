@@ -25,6 +25,7 @@ class CreateNoteTable extends Migration
             $table->integer('status')->nullable();
             $table->string('type', 20)->nullable();
             $table->string('password', 400)->nullable();
+            $table->string('password_salt', 64)->nullable();
             $table->integer('createdon');
         });
     }

@@ -9,7 +9,18 @@ class NoteRepositories implements NoteInterface
     public function encryptPassword($pass)
     {
         $masala = env("APP_SECRET_MASALA");
-        return hash("sha256", $masala . $pass);
+        return hash_hmac("sha256", (string) $pass, (string) $masala);
+    }
+
+    public function verifyPassword($pass, $stored)
+    {
+        $modern = $this->encryptPassword($pass);
+        if (hash_equals((string) $stored, (string) $modern)) {
+            return 'v2';
+        }
+
+        $legacy = hash('sha256', (string) env('APP_SECRET_MASALA') . (string) $pass);
+        return hash_equals((string) $stored, (string) $legacy) ? 'legacy' : false;
     }
 
     public function create($note)
@@ -17,6 +28,7 @@ class NoteRepositories implements NoteInterface
         $name = $note['name'];
         $note_type = $note['type'];
         $password = $note['password'];
+        $password_salt = $note['password_salt'] ?? null;
         if (empty($note_type)) {
             $note_type = "Public";
         }
@@ -27,6 +39,7 @@ class NoteRepositories implements NoteInterface
             "slug" => $name,
             "type" => $note_type,
             "password" => $password,
+            "password_salt" => $password_salt,
             "status" => 1,
             "createdon" => time()
         ];
@@ -38,6 +51,7 @@ class NoteRepositories implements NoteInterface
     {
         $note_type = $note['type'];
         $password = $note['password'];
+        $password_salt = $note['password_salt'] ?? null;
         if (empty($note_type)) {
             $note_type = "Public";
         }
@@ -50,6 +64,9 @@ class NoteRepositories implements NoteInterface
         }
         if ($password) {
             $noteUpdate["password"] = $password;
+        }
+        if ($password_salt) {
+            $noteUpdate["password_salt"] = $password_salt;
         }
         //TODO:: Make it a transaction
         $objNote = DB::table("notes")

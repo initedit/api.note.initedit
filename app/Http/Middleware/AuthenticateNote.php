@@ -38,14 +38,15 @@ class AuthenticateNote
                 $header_token = $this->encryptPassword($token);
                 $item_password = $results->password;
                 $item_type = $results->type;
+                $is_authenticated = $this->verifyPassword($token, $item_password);
                 $request->merge(["headerToken" => $header_token]);
 
                 if ($action == "read") {
-                    if ($item_type == "Public" || $item_type == "Protected" || ($item_type == "Private" && $item_password == $header_token)) {
+                    if ($item_type == "Public" || $item_type == "Protected" || ($item_type == "Private" && $is_authenticated)) {
                         return $next($request);
                     }
                 } else if ($action == "write") {
-                    if ($item_type == "Public" || ($item_type == "Protected" && $item_password == $header_token) || ($item_type == "Private" && $item_password == $header_token)) {
+                    if ($item_type == "Public" || ($item_type == "Protected" && $is_authenticated) || ($item_type == "Private" && $is_authenticated)) {
                         return $next($request);
                     }
                 }
@@ -64,6 +65,7 @@ class AuthenticateNote
             "code" => 100,
             "error" => "Unautheticated or re-authenticate yourself",
             "content" => null,
+            "info" => ["password_salt" => $results->password_salt ?? null],
             "request_at" => time()
         ];
         return response()->json($response, 401);
@@ -71,6 +73,17 @@ class AuthenticateNote
     private function encryptPassword($pass)
     {
         $masala = env("APP_SECRET_MASALA");
-        return hash("sha256", $masala . $pass);
+        return hash_hmac("sha256", (string) $pass, (string) $masala);
+    }
+
+    private function verifyPassword($pass, $stored)
+    {
+        $modern = $this->encryptPassword($pass);
+        if (hash_equals((string) $stored, (string) $modern)) {
+            return true;
+        }
+
+        $legacy = hash('sha256', (string) env('APP_SECRET_MASALA') . (string) $pass);
+        return hash_equals((string) $stored, (string) $legacy);
     }
 }
