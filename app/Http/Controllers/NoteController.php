@@ -254,7 +254,7 @@ class NoteController extends Controller
     function addTab(Request $request, $slug)
     {
 
-        $tabInsert = $request->only("title", "content", "visibility", "order_index");
+        $tabInsert = $request->only("title", "content", "content_format", "visibility", "order_index");
         try {
             $newTab = $this->noteRepositories->addTab($slug, $tabInsert);
             $response = [
@@ -310,7 +310,7 @@ class NoteController extends Controller
         $notes = $this->noteRepositories->getTabById($slug, $tabid);
         if ($notes != null) {
 
-            $tabUpdate = $request->only("title", "content", "visibility", "order_index");
+            $tabUpdate = $request->only("title", "content", "content_format", "visibility", "order_index");
             $this->noteRepositories->updateTab($slug, $tabid, $tabUpdate);
 
             $response = [

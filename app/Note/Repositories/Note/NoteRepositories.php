@@ -93,7 +93,7 @@ class NoteRepositories implements NoteInterface
     public function getTabsBySlug($slug)
     {
         return DB::table("notes_tab")
-            ->select("id", "slug", "title", "visibility", "order_index", "createdon", "modifiedon", "status", "parent_id")
+            ->select("id", "slug", "title", "content_format", "visibility", "order_index", "createdon", "modifiedon", "status", "parent_id")
             ->where("slug", $slug)
             ->orderBy("order_index", "asc")
             ->get();
@@ -122,6 +122,10 @@ class NoteRepositories implements NoteInterface
 
         $tab_title = $tab["title"];
         $tab_content = $tab["content"];
+        $content_format = $tab["content_format"] ?? "markdown";
+        if ($content_format !== "markdown") {
+            $content_format = "markdown";
+        }
         $tab_visibility = $tab["visibility"];
         $tab_order_index = $tab["order_index"];
         if ($tab_visibility == null) {
@@ -136,6 +140,7 @@ class NoteRepositories implements NoteInterface
             "slug" => $slug,
             "title" => $tab_title,
             "content" => $tab_content,
+            "content_format" => $content_format,
             "visibility" => $tab_visibility,
             "order_index" => $tab_order_index,
             "status" => 1,
@@ -152,6 +157,10 @@ class NoteRepositories implements NoteInterface
 
         $tab_title = $tab["title"];
         $tab_content = $tab["content"];
+        $content_format = $tab["content_format"] ?? null;
+        if ($content_format !== null && $content_format !== "markdown") {
+            $content_format = "markdown";
+        }
         $tab_visibility = $tab["visibility"];
         $tab_order_index = $tab["order_index"];
         $tabUpdate = [
@@ -160,8 +169,12 @@ class NoteRepositories implements NoteInterface
         if ($tab_title) {
             $tabUpdate["title"] = $tab_title;
         }
-        if ($tab_content) {
+        // An empty Markdown document is a valid edit and must be persisted.
+        if (array_key_exists("content", $tab) && $tab_content !== null) {
             $tabUpdate["content"] = $tab_content;
+        }
+        if ($content_format !== null) {
+            $tabUpdate["content_format"] = $content_format;
         }
         if (in_array($tab_visibility, [0, 1], true)) {
             $tabUpdate["visibility"] = $tab_visibility;

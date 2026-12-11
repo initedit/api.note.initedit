@@ -25,6 +25,7 @@ class CreateNotesTabTable extends Migration
             $table->string('slug', 191);
             $table->string('title',2000);
             $table->mediumText('content');
+            $table->string('content_format', 20)->default('markdown');
             $table->integer('visibility');
             $table->integer('order_index');
             $table->integer('createdon');
